@@ -67,18 +67,28 @@ def main():
   from datasets import load_dataset
   from transformers import AutoTokenizer
   device = 'cuda' if torch.cuda.is_available() else 'cpu'
-  results = {'device': torch.cuda.get_device_name(0) if device == 'cuda' else 'cpu'}
+  # Each finished part is saved at once next to --out, and a rerun starts from there: a lost Colab runtime costs one part, not all.
+  partial = args.out.with_suffix('.partial.json')
+  results = json.loads(partial.read_text(encoding='utf-8')) if partial.exists() else {}
+  results.setdefault('device', torch.cuda.get_device_name(0) if device == 'cuda' else 'cpu')
+
+  def save():
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    partial.write_text(json.dumps(results, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
   tokenizer = AutoTokenizer.from_pretrained(args.tokenizer)
 
   # Whole validation file, packed like during pretraining (float16, for speed), for every checkpoint.
-  results['whole_validation'] = {}
-  ids, characters = token_stream(tokenizer, read_lines(args.val, 10 ** 9), tokenizer.eos_token_id)
-  for source in args.checkpoint:
+  results.setdefault('whole_validation', {})
+  todo = [source for source in args.checkpoint if source not in results['whole_validation']]
+  ids = token_stream(tokenizer, read_lines(args.val, 10 ** 9), tokenizer.eos_token_id)[0] if todo else None
+  for source in todo:
     model = load_model(source, device)
     nats, tokens = negative_log_likelihood(model, ids, 512, 16, half=True)
     results['whole_validation'][source] = {'tokens': tokens, 'loss_per_token': round(nats / tokens, 4),
                                                 'perplexity_per_token': round(2.718281828 ** (nats / tokens), 2)}
     print(source, results['whole_validation'][source], flush=True)
+    save()
     del model
 
   culturax = read_lines(args.val, args.documents)
@@ -92,20 +102,26 @@ def main():
   if args.compare:
     models[args.compare] = (lambda: load_hf(args.compare, device=device), AutoTokenizer.from_pretrained(args.compare))
   for name, (load, tok) in models.items():
+    entry = results.setdefault(name, {})
+    if 'generation' in entry:
+      continue
     model = load()
-    entry = {'parameters': count_params(model)}
+    entry['parameters'] = count_params(model)
     separator = tok.eos_token_id
     for set_name, texts in (('culturax_validation', culturax), ('wikipedia', wiki)):
-      entry[set_name] = language_model_scores(model, tok, texts, separator, window=512, batch_size=8)
-      print(name, set_name, entry[set_name], flush=True)
+      if set_name not in entry:
+        entry[set_name] = language_model_scores(model, tok, texts, separator, window=512, batch_size=8)
+        print(name, set_name, entry[set_name], flush=True)
+        save()
     entry['generation'] = generation_scores(model, tok, prompts, args.max_new_tokens)
-    results[name] = entry
+    save()
     del model
     if device == 'cuda':
       torch.cuda.empty_cache()
 
   args.out.parent.mkdir(parents=True, exist_ok=True)
   args.out.write_text(json.dumps(results, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+  partial.unlink(missing_ok=True)
   print('saved', args.out)
 
 

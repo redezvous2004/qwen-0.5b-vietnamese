@@ -123,6 +123,20 @@ text, speed = generate(model, tokenizer, 'hà nội là thủ đô của', max_n
 print(text)
 ```
 
+Continuations from the released weights (30 new tokens; the first two sample with temperature 0.8, top-k 50, top-p 0.9,
+repetition penalty 1.1 and seeds 0 and 1, the last is greedy with repetition penalty 1.2):
+
+> **hà nội là thủ đô của** việt nam. là thủ phủ của tỉnh hà nam trung quốc, với vị trí địa lý thuận lợi, nơi đây còn có tiềm năng
+> phát triển du
+>
+> **hà nội là thủ đô của** nước cộng hòa xã hội chủ nghĩa việt nam, là thành phố trực thuộc trung ương do nhà nước đại cồ việt quản
+> lý. theo hiến pháp
+>
+> **việt nam là một quốc gia** có nền kinh tế phát triển, thu nhập bình quân đầu người cao. tuy nhiên, do ảnh hưởng của dịch covid
+> 19 nên nhiều doanh
+
+The text is fluent but the facts are not reliable, as expected from a small base model.
+
 ### Reproduce
 
 | Step | Script | Notebook |

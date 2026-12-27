@@ -12,13 +12,20 @@ LAYER_NAMES = {
 }
 
 
+def _rope_theta(hf_config: dict) -> float:
+  """transformers 4 writes rope_theta at the top of config.json, transformers 5 inside rope_parameters."""
+  if 'rope_theta' in hf_config:
+    return hf_config['rope_theta']
+  return (hf_config.get('rope_parameters') or {}).get('rope_theta', 10000.0)
+
+
 def config_from_hf(hf_config: dict, max_position_embeddings: int = 2048) -> ModelConfig:
   """ModelConfig for a Hugging Face Qwen2 config.json. The context is capped because the KV cache is allocated for its whole length."""
   return ModelConfig(
       hidden_size=hf_config['hidden_size'], num_hidden_layers=hf_config['num_hidden_layers'],
       num_attention_heads=hf_config['num_attention_heads'], num_key_value_heads=hf_config['num_key_value_heads'],
       vocab_size=hf_config['vocab_size'], intermediate_size=hf_config['intermediate_size'],
-      rms_norm_eps=hf_config['rms_norm_eps'], rope_theta=hf_config['rope_theta'],
+      rms_norm_eps=hf_config['rms_norm_eps'], rope_theta=_rope_theta(hf_config),
       max_position_embeddings=min(max_position_embeddings, hf_config.get('max_position_embeddings', max_position_embeddings)),
       tie_word_embeddings=hf_config.get('tie_word_embeddings', True),
       bos_token_id=hf_config.get('bos_token_id'), eos_token_id=hf_config.get('eos_token_id'))

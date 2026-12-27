@@ -105,9 +105,14 @@ def predict(model, encoded, pad_id, batch_size=64):
   return out
 
 
-def finetune(backbone, tokenizer, data, pad_id, epochs=3, lr=2e-5, batch_size=32, warmup=0.1, weight_decay=0.01, max_length=128,
-             seed=0, log=print):
-  """Trains on data['train'], keeps the epoch with the best macro-F1 on data['dev'], and scores it on data['test']."""
+def finetune(backbone, tokenizer, data, pad_id, epochs=3, lr=2e-5, batch_size=32, micro_batch=None, warmup=0.1, weight_decay=0.01,
+             max_length=128, seed=0, log=print):
+  """Trains on data['train'], keeps the epoch with the best macro-F1 on data['dev'], and scores it on data['test'].
+
+  Each optimizer step sees batch_size sentences. They go through the model micro_batch at a time with the gradients summed, which
+  gives the same step with less memory (a 0.5B model at batch 32 does not fit a 16 GB T4).
+  """
+  micro_batch = micro_batch or batch_size
   torch.manual_seed(seed)
   rng = random.Random(seed)
   device = next(backbone.parameters()).device
@@ -125,9 +130,12 @@ def finetune(backbone, tokenizer, data, pad_id, epochs=3, lr=2e-5, batch_size=32
   for epoch in range(epochs):
     model.train()
     for tokens, lengths, y in batches(encoded['train'], labels['train'], batch_size, pad_id, shuffle=True, rng=rng):
-      with torch.autocast(device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
-        loss = F.cross_entropy(model(tokens.to(device), lengths.to(device)), y.to(device))
-      scaler.scale(loss).backward()
+      for i in range(0, len(y), micro_batch):
+        part = lengths[i: i + micro_batch]
+        with torch.autocast(device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
+          logits = model(tokens[i: i + micro_batch, : int(part.max())].to(device), part.to(device))
+          loss = F.cross_entropy(logits, y[i: i + micro_batch].to(device), reduction='sum') / len(y)
+        scaler.scale(loss).backward()
       scaler.unscale_(optimizer)
       torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
       scaler.step(optimizer)

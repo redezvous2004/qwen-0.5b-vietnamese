@@ -30,3 +30,17 @@ def test_learns_an_easy_task(tiny, char_tokenizer):
   data = {'train': (sentences, labels), 'dev': (sentences[:30], labels[:30]), 'test': (sentences[30:60], labels[30:60])}
   result = finetune(Model(tiny), char_tokenizer, data, pad_id=1, epochs=8, lr=3e-3, batch_size=16, log=lambda _: None)
   assert result['test_accuracy'] > 0.9
+
+
+def test_micro_batches_give_the_same_result(tiny, char_tokenizer):
+  sentences = ['aaaa', 'bbbb', 'aab', 'bba', 'a', 'bbbbbb', 'ab', 'ba']
+  data = {split: (sentences, [0, 2, 0, 2, 0, 2, 1, 1]) for split in ('train', 'dev', 'test')}
+  runs = []
+  for micro_batch in (None, 3):
+    torch.manual_seed(0)
+    model = Model(tiny)
+    runs.append(finetune(model, char_tokenizer, data, pad_id=1, epochs=2, lr=1e-3, batch_size=8, micro_batch=micro_batch,
+                         log=lambda _: None))
+    runs[-1]['weight'] = model.layers[0].mlp.down_proj.weight.detach().clone()
+  assert runs[0]['history'][-1]['dev_macro_f1'] == runs[1]['history'][-1]['dev_macro_f1']
+  assert torch.allclose(runs[0]['weight'], runs[1]['weight'], atol=1e-5)

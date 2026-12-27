@@ -56,15 +56,19 @@ def main():
 
   data = load_vsfc(args.data)
   print({s: len(v[0]) for s, v in data.items()})
-  runs = []
+  # Each finished seed is saved at once next to --out, and a rerun skips it: a lost Colab runtime costs one seed, not all.
+  partial = args.out.with_suffix('.partial.json')
+  runs = json.loads(partial.read_text(encoding='utf-8')) if partial.exists() else []
+  done = {r['seed'] for r in runs}
+  todo = [seed for seed in args.seeds if seed not in done]
   if args.model == 'tfidf':
-    runs = [tfidf(data, seed) for seed in args.seeds]
+    runs += [tfidf(data, seed) for seed in todo]
   else:
     from transformers import AutoTokenizer
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     tokenizer = AutoTokenizer.from_pretrained(args.qwen if args.model == 'qwen' else args.tokenizer)
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
-    for seed in args.seeds:
+    for seed in todo:
       torch.manual_seed(seed)
       if args.model == 'ours':
         backbone = load_model(args.checkpoint, device)
@@ -78,6 +82,8 @@ def main():
                      micro_batch=args.micro_batch, seed=seed)
       print(seed, {k: v for k, v in run.items() if k != 'history'}, flush=True)
       runs.append(run)
+      partial.parent.mkdir(parents=True, exist_ok=True)
+      partial.write_text(json.dumps(runs) + '\n', encoding='utf-8')
       del backbone
       if device == 'cuda':
         torch.cuda.empty_cache()
@@ -87,6 +93,7 @@ def main():
             'data': str(args.data)}, 'summary': summary, 'runs': runs}
   args.out.parent.mkdir(parents=True, exist_ok=True)
   args.out.write_text(json.dumps(result, indent=1) + '\n', encoding='utf-8')
+  partial.unlink(missing_ok=True)
   print(args.model, summary)
 
 

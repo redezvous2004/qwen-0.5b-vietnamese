@@ -48,7 +48,8 @@ def main():
   parser.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2])
   parser.add_argument('--epochs', type=int, default=3)
   parser.add_argument('--lr', type=float, default=2e-5)
-  parser.add_argument('--batch-size', type=int, default=32)
+  parser.add_argument('--batch-size', type=int, default=32, help='sentences per optimizer step')
+  parser.add_argument('--micro-batch', type=int, default=8, help='sentences per forward pass; gradients are summed up to --batch-size')
   parser.add_argument('--data', type=Path, default=Path('data/vsfc'))
   parser.add_argument('--out', type=Path, required=True)
   args = parser.parse_args()
@@ -73,7 +74,8 @@ def main():
         backbone = Model(config).to(device)
       else:
         backbone = load_hf(args.qwen, device=device)
-      run = finetune(backbone, tokenizer, data, pad_id, epochs=args.epochs, lr=args.lr, batch_size=args.batch_size, seed=seed)
+      run = finetune(backbone, tokenizer, data, pad_id, epochs=args.epochs, lr=args.lr, batch_size=args.batch_size,
+                     micro_batch=args.micro_batch, seed=seed)
       print(seed, {k: v for k, v in run.items() if k != 'history'}, flush=True)
       runs.append(run)
       del backbone

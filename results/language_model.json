@@ -1,0 +1,148 @@
+{
+ "device": "Tesla T4",
+ "whole_validation": {
+  "KienCAS/qwen-0.5b-vi-base": {
+   "tokens": 10084704,
+   "loss_per_token": 2.8194,
+   "perplexity_per_token": 16.77
+  }
+ },
+ "text_sets": {
+  "culturax_validation": "first 2000 documents of val.txt",
+  "wikipedia": "1000 of the last articles of vietgpt/wikipedia_vi, cleaned like the pretraining data"
+ },
+ "ours": {
+  "parameters": 501568512,
+  "culturax_validation": {
+   "documents": 2000,
+   "characters": 6853476,
+   "tokens": 1773665,
+   "tokens_per_character": 0.2588,
+   "loss_per_token": 2.8466,
+   "perplexity_per_token": 17.23,
+   "bits_per_character": 1.0628
+  },
+  "wikipedia": {
+   "documents": 1000,
+   "characters": 2025760,
+   "tokens": 532467,
+   "tokens_per_character": 0.2628,
+   "loss_per_token": 3.2168,
+   "perplexity_per_token": 24.95,
+   "bits_per_character": 1.2198
+  },
+  "generation": {
+   "greedy": {
+    "repetition_4gram": 0.5016,
+    "distinct_2": 0.3723,
+    "mean_words": 44.8,
+    "seconds": 164,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký 2021 06 21 14 05 44 2021 06 21 14 05 44 963 2021 06 21 14 05 44 963 2021 06 21 14 05 44 963 2021 06 21 14 05 44 963 2021 06 21 14 05 44 963 2021 06 21 14 05 44 963 2021 06 21 14 05",
+     "2021 06 16 22 10 22 474 2021 |  06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10 22 888 2021 06 16 22 10",
+     "mv ngàn ước mơ việt nam trước thềm |  năm học mới."
+    ]
+   },
+   "greedy + penalty": {
+    "repetition_4gram": 0.2754,
+    "distinct_2": 0.5431,
+    "mean_words": 44.2,
+    "seconds": 160,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký 2021 06 21 14 05 44 2021 06 21 14 05 44 882 2021 06 21 14 05 44 631 2021 06 21 14 05 44 797 2021 06 21 14 05 44 567 2021 06 21 14 05 44 464 2021 06 21 14 05 44 861 2021 06 21 14 05",
+     "2021 06 16 22 10 22 474 2021 |  06 16 22 10 22 888 2021 06 16 22 10 22 963 2021 06 16 22 10 22 782 2021 06 16 22 10 22 668 2021 06 16 22 10 22 567 2021 06 16 22 10 22 464 2021 06 16 22 10 22 887 2021 06 16 22 10",
+     "mv ngàn ước mơ việt nam trước thềm |  năm học mới."
+    ]
+   },
+   "sampling": {
+    "repetition_4gram": 0.0576,
+    "distinct_2": 0.7807,
+    "mean_words": 46.2,
+    "seconds": 167,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký 2021 06 22 17 00 36 2021 06 22 17 00 36 464 2021 06 22 17 00 36 954 2021 06 22 17 00 36 781 2021 06 22 17 00 36 656 2021 06 22 17 00 36 617 2021 06 22 17 00 36 855 2021 06 22 17 00",
+     "2021 06 16 22 10 22 474 2021 |  06 16 22 10 22 666 2021 06 16 22 10 22 591 2021 06 16 22 10 22 969 2021 06 16 22 10 22 855 2021 06 16 22 10 22 716 2021 06 16 22 10 22 449 2021 06 16 22 10 22 521 2021 06 16 22 10",
+     "mv ngàn ước mơ việt nam trước thềm |  đại hội đại biểu toàn quốc lần thứ xiii của đảng, với chủ đề những giá trị nhân văn, truyền thống, lịch sử, ý nghĩa và tầm quan trọng của phát triển bền vững đất nước . đại hội đại biểu toàn quốc lần thứ xi của đảng được tổ chức theo hình thức"
+    ]
+   },
+   "creative": {
+    "repetition_4gram": 0.0269,
+    "distinct_2": 0.8334,
+    "mean_words": 49.0,
+    "seconds": 173,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký 2021 06 22 17 00 36 2021 06 22 17 00 36 464 2021 06 22 17 00 36 954 2021 06 22 17 00 36 781 2021 06 22 17 00 36 487 2021 06 22 17 00 36 617 2021 06 22 17 00 36 855 2021 06 22 17 00",
+     "2021 06 16 22 10 22 474 2021 |  06 16 22 10 22 666 2021 06 16 22 10 22 591 2021 06 16 22 10 22 969 2021 06 16 22 10 22 855 2021 06 16 22 10 22 44 2021 06 16 22 10 22 719 2021 06 16 22 10 22 728 2021 06 16 22 10 22",
+     "mv ngàn ước mơ việt nam trước thềm |  đại hội đại biểu toàn quốc liên hiệp khoa học và công nghệ việt nam vbpmc. trong nhiều năm qua, khoa vật lý trị liệu đã gắn bó với ngành y khoa như một nghề cao quý, một nghề mà cả bác sĩ việt nam lẫn bệnh nhân được chăm sóc sức khỏe đầy"
+    ]
+   }
+  }
+ },
+ "Qwen/Qwen2.5-0.5B": {
+  "parameters": 494032768,
+  "culturax_validation": {
+   "documents": 2000,
+   "characters": 6853476,
+   "tokens": 1999921,
+   "tokens_per_character": 0.2918,
+   "loss_per_token": 3.0961,
+   "perplexity_per_token": 22.11,
+   "bits_per_character": 1.3035
+  },
+  "wikipedia": {
+   "documents": 1000,
+   "characters": 2025760,
+   "tokens": 599342,
+   "tokens_per_character": 0.2959,
+   "loss_per_token": 3.0269,
+   "perplexity_per_token": 20.63,
+   "bits_per_character": 1.292
+  },
+  "generation": {
+   "greedy": {
+    "repetition_4gram": 0.3741,
+    "distinct_2": 0.4455,
+    "mean_words": 35.5,
+    "seconds": 188,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký: 2019-01-19 10:50:00\nĐể có thể làm được điều đó, bạn cần phải có một số kiến thức cơ bản về các loại hình tài chính, các loại hình tài chính khác nhau, các loại",
+     "2021 06 16 22 10 22 474 2021 | -06-16 22:10:00 2021-06-16 22:10:00 2021-06-16 22:10:00 2021",
+     "mv ngàn ước mơ việt nam trước thềm |  2018\nMột số thông tin về ước mơ Việt Nam trước thềm 2018\nMột số thông tin về ước mơ Việt Nam trước thềm 2018\nMột số thông tin về ước mơ Việt Nam trước thềm"
+    ]
+   },
+   "greedy + penalty": {
+    "repetition_4gram": 0.0422,
+    "distinct_2": 0.7483,
+    "mean_words": 40.6,
+    "seconds": 192,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký: 21-03-2018\nTrang chủ » Blog » Trong bài viết này, chúng tôi sẽ giới thiệu đến các bạn cách làm bánh mì kho với nhiều loại bột khác nhau. Bánh mì kho là một món ăn rất ng",
+     "2021 06 16 22 10 22 474 2021 | -08-31\nThe purpose of this study was to investigate the effects of a new approach on the performance and quality control in an industrial setting. The experimental design used for this research is called randomized block design (RBD). This type of experiment has been widely applied by researchers because it",
+     "mv ngàn ước mơ việt nam trước thềm |  đại hội\nMột số người đã có những dự định về tương lai của mình, nhưng không phải ai cũng biết cách thực hiện. Một trong những điều quan trọng nhất là tìm hiểu và nắm bắt cơ hội để phát triển bản thân.\nVới mong muốn trở thành một nhà lãnh"
+    ]
+   },
+   "sampling": {
+    "repetition_4gram": 0.0249,
+    "distinct_2": 0.8376,
+    "mean_words": 39.1,
+    "seconds": 194,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ký: 2018-11-13 08:07:03\nKhi các bạn tham gia vào những hoạt động hay, nhiều lúc chúng ta có thể gặp phải chuyện không trung thực hoặc hớ hênh. Hãy thử nhìn một",
+     "2021 06 16 22 10 22 474 2021 | -05-17\n\n# The 3rd Workshop on the Application of Computer Science to Mathematics Education: Proceedings and Selected Contributions, September 8th - 11th, 2020, in Helsinki, Finland\n\n## Event Details\n\n### Description\n\nThe workshop brings together",
+     "mv ngàn ước mơ việt nam trước thềm |  vào các cuộc vận động\n13/08/2021 13:05:40 (GMT+7)\nVới những tưởng tượng của con người, một ngày nào đó sẽ có những gì về đất nước ta? Đó là thời điểm con người Việt Nam"
+    ]
+   },
+   "creative": {
+    "repetition_4gram": 0.0056,
+    "distinct_2": 0.9171,
+    "mean_words": 38.9,
+    "seconds": 195,
+    "examples": [
+     "ghé thăm blog 650 959 thời gian đăng |  ngày 28/01/2017 lúc 08:04\nĐược đặt ở ngay giữa tỉnh phía Bắc, Đồng Tháp sở hữu vẻ đẹp quyến rũ với danh y và dòng sông Đồng Mông tẻ nhạt khi được so sánh",
+     "2021 06 16 22 10 22 474 2021 | -05-17\n\nFork the official TensorFlow website.\n\n# OpenFPM: Python’s First Language for Functional Programming & Data Structures\n\nIt has been an honor to have one of the most esteemed colleagues teach me my first course in functional programming. During this year, I was very fortunate",
+     "mv ngàn ước mơ việt nam trước thềm |  vào đời. Đây là một dấu mốc in đậm lịch sử, sự vinh qua trong thời gian thực kỷ xưa. Nhằm thực hiện Nghị quyết số 134/NQ-TTg ngày 27/1/2020 của Chính phủ Quyết định"
+    ]
+   }
+  }
+ }
+}

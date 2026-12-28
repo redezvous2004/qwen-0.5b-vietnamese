@@ -1,0 +1,58 @@
+{
+ "model": "tfidf",
+ "sizes": {
+  "train": 11426,
+  "dev": 1583,
+  "test": 3166
+ },
+ "settings": {
+  "model": "tfidf",
+  "checkpoint": "KienCAS/qwen-0.5b-vi-base",
+  "tokenizer": "KienCAS/vietnamese-bpe-32k",
+  "qwen": "Qwen/Qwen2.5-0.5B",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": 3,
+  "lr": 2e-05,
+  "batch_size": 32,
+  "micro_batch": 8,
+  "data": "data/vsfc",
+  "out": "/content/out/vsfc_tfidf.json"
+ },
+ "summary": {
+  "test_accuracy": {
+   "mean": 0.8977,
+   "std": 0.0
+  },
+  "test_macro_f1": {
+   "mean": 0.7159,
+   "std": 0.0
+  }
+ },
+ "runs": [
+  {
+   "seed": 0,
+   "C": 10,
+   "dev_macro_f1": 0.7408265247247536,
+   "test_accuracy": 0.897662665824384,
+   "test_macro_f1": 0.7158764371486178
+  },
+  {
+   "seed": 1,
+   "C": 10,
+   "dev_macro_f1": 0.7408265247247536,
+   "test_accuracy": 0.897662665824384,
+   "test_macro_f1": 0.7158764371486178
+  },
+  {
+   "seed": 2,
+   "C": 10,
+   "dev_macro_f1": 0.7408265247247536,
+   "test_accuracy": 0.897662665824384,
+   "test_macro_f1": 0.7158764371486178
+  }
+ ]
+}

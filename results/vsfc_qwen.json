@@ -1,0 +1,115 @@
+{
+ "model": "qwen",
+ "sizes": {
+  "train": 11426,
+  "dev": 1583,
+  "test": 3166
+ },
+ "settings": {
+  "model": "qwen",
+  "checkpoint": "KienCAS/qwen-0.5b-vi-base",
+  "tokenizer": "KienCAS/vietnamese-bpe-32k",
+  "qwen": "Qwen/Qwen2.5-0.5B",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": 3,
+  "lr": 2e-05,
+  "batch_size": 32,
+  "micro_batch": 8,
+  "data": "data/vsfc",
+  "out": "/content/out/vsfc_qwen.json"
+ },
+ "summary": {
+  "test_accuracy": {
+   "mean": 0.9163,
+   "std": 0.0035
+  },
+  "test_macro_f1": {
+   "mean": 0.7716,
+   "std": 0.0055
+  }
+ },
+ "runs": [
+  {
+   "seed": 0,
+   "best_epoch": 3,
+   "history": [
+    {
+     "epoch": 1,
+     "dev_accuracy": 0.9273531269740998,
+     "dev_macro_f1": 0.7569416200716897,
+     "minutes": 4.2
+    },
+    {
+     "epoch": 2,
+     "dev_accuracy": 0.9311433986102338,
+     "dev_macro_f1": 0.7898689551850451,
+     "minutes": 8.4
+    },
+    {
+     "epoch": 3,
+     "dev_accuracy": 0.9317751105495894,
+     "dev_macro_f1": 0.8106314582965668,
+     "minutes": 12.6
+    }
+   ],
+   "test_accuracy": 0.9166140240050537,
+   "test_macro_f1": 0.7641985986782367
+  },
+  {
+   "seed": 1,
+   "best_epoch": 3,
+   "history": [
+    {
+     "epoch": 1,
+     "dev_accuracy": 0.9065066329753633,
+     "dev_macro_f1": 0.7271116337712882,
+     "minutes": 4.2
+    },
+    {
+     "epoch": 2,
+     "dev_accuracy": 0.930511686670878,
+     "dev_macro_f1": 0.778737505874656,
+     "minutes": 8.4
+    },
+    {
+     "epoch": 3,
+     "dev_accuracy": 0.9355653821857233,
+     "dev_macro_f1": 0.8260543886976278,
+     "minutes": 12.6
+    }
+   ],
+   "test_accuracy": 0.9118761844598863,
+   "test_macro_f1": 0.77340837852593
+  },
+  {
+   "seed": 2,
+   "best_epoch": 2,
+   "history": [
+    {
+     "epoch": 1,
+     "dev_accuracy": 0.9235628553379659,
+     "dev_macro_f1": 0.745253615437859,
+     "minutes": 4.2
+    },
+    {
+     "epoch": 2,
+     "dev_accuracy": 0.9317751105495894,
+     "dev_macro_f1": 0.8238739263878946,
+     "minutes": 8.4
+    },
+    {
+     "epoch": 3,
+     "dev_accuracy": 0.9336702463676564,
+     "dev_macro_f1": 0.8032013355153066,
+     "minutes": 12.6
+    }
+   ],
+   "test_accuracy": 0.9204042956411876,
+   "test_macro_f1": 0.777284985445072
+  }
+ ]
+}

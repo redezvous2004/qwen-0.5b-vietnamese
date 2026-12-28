@@ -68,29 +68,70 @@ The loss was still going down when the data ran out: the model is limited by its
 
 ## Evaluation
 
-`scripts/evaluate_lm.py` scores the model as a language model and compares it with Qwen2.5-0.5B on the same text:
+All numbers below were measured on one Colab T4 GPU with the released weights
+([`KienCAS/qwen-0.5b-vi-base`](https://huggingface.co/KienCAS/qwen-0.5b-vi-base)). The raw results are in [`results/`](results).
 
-- **Bits per character** on held-out CulturaX documents and on Vietnamese Wikipedia articles, both cleaned like the pretraining
-  data. Bits per character do not depend on the tokenizer, so they compare two models that cut the text differently.
-- **Perplexity per token** and **tokens per character** (how many tokens each tokenizer needs).
-- **Loss on the whole validation file** (10 million tokens) for each checkpoint.
-- **Generation:** continuations of held-out sentence starts with four decoding settings, scored for repeated 4-grams and for the
-  share of distinct word pairs.
+### Language model
 
-`scripts/finetune_vsfc.py` fine-tunes on [UIT-VSFC](https://nlp.uit.edu.vn/datasets) (Vietnamese students' feedback, 3 sentiment
-classes; 11,426 train, 1,583 dev, 3,166 test sentences): the whole network plus a linear head on the mean of the last hidden states,
-3 epochs, learning rate 2e-5, the epoch kept by dev macro-F1, 3 seeds. It runs the same recipe on our model, on the same
-architecture with random weights (no pretraining) and on Qwen2.5-0.5B, plus a word TF-IDF + logistic regression baseline.
+`scripts/evaluate_lm.py` scores our model and [Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B) on the same text: the first
+2,000 documents of the held-out CulturaX validation file and 1,000 Vietnamese Wikipedia articles (`vietgpt/wikipedia_vi`), both cleaned like
+the pretraining data. **Bits per character** do not depend on the tokenizer, so they are the fair comparison between two models that cut the
+text differently; perplexity per token is not comparable across tokenizers.
 
-Baseline measured so far, on the UIT-VSFC test set:
+| | Ours | Qwen2.5-0.5B |
+|---|---|---|
+| Parameters | 501.6 M | 494.0 M |
+| CulturaX validation (6.85 M characters): **bits per character** | **1.063** | 1.304 |
+| tokens per character | 0.259 | 0.292 |
+| perplexity per token | 17.2 | 22.1 |
+| Wikipedia (2.03 M characters): **bits per character** | **1.220** | 1.292 |
+| tokens per character | 0.263 | 0.296 |
+| perplexity per token | 25.0 | 20.6 |
+
+**Read this comparison with care.** Both text sets are in the form our model was trained on: lower case, no symbols. Qwen2.5 was trained on
+ordinary text with capitals and punctuation, so this form is unusual for it, and the gap would be smaller (or reversed) on raw text. What
+the table does show: on text in this form our model needs 11 % fewer tokens and fewer bits per character, with the largest gap on CulturaX,
+the distribution it was trained on (1.06 against 1.30 bits), and a small one on Wikipedia (1.22 against 1.29).
+
+**Whole validation file**, packed in blocks of 512 tokens as during pretraining (10,084,704 tokens, float16): loss **2.819** per token,
+perplexity 16.8. The losses in the [Pretraining](#pretraining) table were computed on 50 batches (204,800 tokens) in bfloat16, so they differ
+slightly.
+
+**Generation.** Continuations of 60 tokens for 100 held-out sentence starts, scored by the share of repeated 4-grams (lower is better) and
+the share of distinct word pairs (distinct-2, higher is better):
+
+| Decoding | Ours: repeated 4-grams | Ours: distinct-2 | Qwen2.5: repeated 4-grams | Qwen2.5: distinct-2 |
+|---|---|---|---|---|
+| greedy | 0.502 | 0.372 | 0.374 | 0.446 |
+| greedy, repetition penalty 1.2 | 0.275 | 0.543 | 0.042 | 0.748 |
+| sampling (T 0.8, top-k 50, top-p 0.9, penalty 1.1) | 0.058 | 0.781 | 0.025 | 0.838 |
+| sampling (T 1.0, top-k 100, top-p 0.95, penalty 1.1) | 0.027 | 0.833 | 0.006 | 0.917 |
+
+Our model loops more than Qwen2.5, above all with greedy decoding: on prompts full of numbers (dates, counters) it repeats the same number
+pattern. With sampling the repetition drops to a few percent. Use sampling.
+
+### Fine-tuning: UIT-VSFC sentiment
+
+`scripts/finetune_vsfc.py` fine-tunes on [UIT-VSFC](https://nlp.uit.edu.vn/datasets) (Vietnamese students' feedback, 3 classes: negative,
+neutral, positive; 11,426 train, 1,583 dev, 3,166 test sentences). The whole network is trained with a linear head on the mean of the last
+hidden states: 3 epochs, learning rate 2e-5, 32 sentences per step (8 per forward pass), float16, the epoch kept by dev macro-F1.
+The same recipe runs on our model, on the same architecture with random weights, and on Qwen2.5-0.5B. Test set, mean ± standard deviation
+over 3 seeds:
 
 | Model | Accuracy | Macro-F1 |
 |---|---|---|
 | TF-IDF (words, 1–2 grams) + logistic regression | 0.8977 | 0.7159 |
+| Our architecture, random weights (no pretraining) | 0.8802 ± 0.0001 | 0.6785 ± 0.0056 |
+| Qwen2.5-0.5B | 0.9163 ± 0.0035 | 0.7716 ± 0.0055 |
+| **Ours** | **0.9205 ± 0.0005** | **0.7810 ± 0.0076** |
 
-The GPU runs (language-model scores and the three fine-tuned models) are done with
-[`notebooks/05_evaluation_and_finetuning.ipynb`](notebooks/05_evaluation_and_finetuning.ipynb) and write their results to
-`results/`.
+- **Pretraining is what makes the model useful**: the same network without it is worse than TF-IDF (macro-F1 0.68 against 0.72); with it,
+  macro-F1 rises by 0.10.
+- **Ours and Qwen2.5-0.5B are close**, ours slightly ahead (macro-F1 0.781 against 0.772, a gap about the size of the spread between
+  seeds). Qwen2.5 was pretrained on far more text, but the sentences are fed in lower case for both models, which suits ours better.
+- Macro-F1 is far below accuracy because the neutral class is rare (5 % of the test set) and hard for every model.
+
+[`notebooks/05_evaluation_and_finetuning.ipynb`](notebooks/05_evaluation_and_finetuning.ipynb) runs both scripts on Colab.
 
 ## Use
 
@@ -147,7 +188,7 @@ The text is fluent but the facts are not reliable, as expected from a small base
 | Text generation | `python scripts/generate.py --checkpoint runs/final "hà nội là"` | `04_inference.ipynb` |
 | Export to Hugging Face | `python scripts/export_hf.py --checkpoint runs/final --out hf_export` | |
 | Evaluation | `python scripts/evaluate_lm.py --checkpoint runs/final --val data/val.txt` | `05_evaluation_and_finetuning.ipynb` |
-| Fine-tuning | `python scripts/finetune_vsfc.py --model ours --checkpoint runs/final` | `05_evaluation_and_finetuning.ipynb` |
+| Fine-tuning | `python scripts/finetune_vsfc.py --model ours --out results/vsfc_ours.json` | `05_evaluation_and_finetuning.ipynb` |
 
 `python scripts/pretrain.py --tiny` runs the whole loop with a small model on CPU, to check the setup. The notebooks are the
 original Colab runs, with their outputs.
@@ -172,6 +213,7 @@ qwen_vi/
   evaluate.py    bits per character, perplexity, repetition and variety of generated text
   finetune.py    UIT-VSFC loading, classifier head, fine-tuning loop, macro-F1
 scripts/         command-line entry points for each step
+results/         the measured evaluation and fine-tuning results (JSON)
 notebooks/       the Colab notebooks of the original run, and the evaluation notebook
 tests/           model, conversion, cleaning, evaluation and fine-tuning tests
 ```
@@ -180,4 +222,5 @@ tests/           model, conversion, cleaning, evaluation and fine-tuning tests
 
 - Lower-case text without symbols only, as in the pretraining data.
 - 500 million tokens is little for 0.5B parameters (about 1 token per parameter); facts and long-range coherence are weak.
+- Greedy decoding repeats itself (half of its 4-grams on held-out prompts): use sampling.
 - Base model, no instruction tuning or safety filtering of its outputs.
